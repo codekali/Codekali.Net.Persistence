@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Query;
 using System;
 using System.Collections.Generic;
@@ -21,7 +21,6 @@ namespace Codekali.Net.Persistence.Repository
     /// This interface is implemented by all repositories to ensure implementation of fixed methods.
     /// </summary>
     /// <typeparam name="TEntity">Main Entity type this repository works on</typeparam>
-    /// <typeparam name="TPrimaryKey">Primary key type of the entity</typeparam>
     public interface IRepository<TEntity>
         where TEntity : class
     {
@@ -48,14 +47,14 @@ namespace Codekali.Net.Persistence.Repository
 
         /// <summary>
         /// Used to get a IQueryable that is used to retrieve entities from entire table.
-        /// One or more 
+        /// One or more
         /// </summary>
         /// <param name="propertySelectors">A list of include expressions.</param>
         /// <returns>IQueryable to be used to select entities from database</returns>
         IQueryable<TEntity> GetAllIncluding(params Expression<Func<TEntity, object>>[] propertySelectors);
         /// <summary>
         /// Used to get a IQueryable that is used to retrieve entities from entire table.
-        /// One or more 
+        /// One or more
         /// </summary>
         /// <param name="include">Include expressions.</param>
         /// <returns>IQueryable to be used to select entities from database</returns>
@@ -73,7 +72,7 @@ namespace Codekali.Net.Persistence.Repository
         /// <returns>List of all entities</returns>
         Task<IList<TEntity>> GetAllListAsync();
 
-        // <summary>
+        /// <summary>
         /// Used to get all entities.
         /// </summary>
         /// <returns>Enumerable list of all entities</returns>
@@ -103,7 +102,6 @@ namespace Codekali.Net.Persistence.Repository
 
         /// <summary>
         /// Used to run a query over entire entities.
-        /// <see cref="UnitOfWorkAttribute"/> attribute is not always necessary (as opposite to <see cref="GetAll"/>)
         /// if <paramref name="queryMethod"/> finishes IQueryable with ToList, FirstOrDefault etc..
         /// </summary>
         /// <typeparam name="T">Type of return value of this method</typeparam>
@@ -171,7 +169,7 @@ namespace Codekali.Net.Persistence.Repository
         TEntity Update(TEntity entity);
 
         /// <summary>
-        /// Updates an existing entity. 
+        /// Updates an existing entity.
         /// </summary>
         /// <param name="entity">Entity</param>
         Task<TEntity> UpdateAsync(TEntity entity);
@@ -200,11 +198,12 @@ namespace Codekali.Net.Persistence.Repository
         /// <param name="value">Property value</param>
         /// <returns>Return the entity</returns>
         TEntity UpdateSingleField(TEntity entity, string property, object value);
+
         /// <summary>
         /// Update only single property of an entity
         /// </summary>
         /// <param name="entity">Entity which will update</param>
-        /// <param name="property">Property selector</param>
+        /// <param name="updatedProperty">Property selector</param>
         /// <param name="value">Property value</param>
         /// <returns>Return the entity</returns>
         TEntity UpdateSingleField(TEntity entity, Expression<Func<TEntity, object>> updatedProperty, object value);
@@ -250,7 +249,6 @@ namespace Codekali.Net.Persistence.Repository
         /// </summary>
         /// <param name="predicate">A condition to filter entities</param>
         Task DeleteAsync(Expression<Func<TEntity, bool>> predicate);
-
 
         #endregion
 

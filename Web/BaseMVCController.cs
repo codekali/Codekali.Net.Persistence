@@ -2,9 +2,10 @@
 using Codekali.Net.Persistence.Mapping;
 using Codekali.Net.Persistence.Web.Utility;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Infrastructure;
+using Microsoft.AspNetCore.Mvc.Abstractions;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.AspNetCore.Mvc.ViewFeatures;
+using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using System;
@@ -85,14 +86,11 @@ namespace Codekali.Net.Persistence.Web
             //original implementation: https://github.com/aspnet/Mvc/blob/dev/src/Microsoft.AspNetCore.Mvc.ViewFeatures/Internal/ViewComponentResultExecutor.cs
             //we customized it to allow running from controllers
 
-            if (string.IsNullOrEmpty(componentName))
-                throw new ArgumentNullException(nameof(componentName));
+            ArgumentNullException.ThrowIfNullOrWhiteSpace(componentName);
 
-            var actionContextAccessor = HttpContext.RequestServices.GetService(typeof(IActionContextAccessor)) as IActionContextAccessor;
-            if (actionContextAccessor == null)
-                throw new Exception("IActionContextAccessor cannot be resolved");
-
-            var context = actionContextAccessor.ActionContext;
+            var httpContext = HttpContext;
+            var routeData = httpContext.GetRouteData(); // or new RouteData() if route data isn't needed
+            var actionContext = new ActionContext(httpContext, routeData, new ActionDescriptor());
 
             var viewComponentResult = ViewComponent(componentName, arguments);
 
@@ -110,7 +108,7 @@ namespace Codekali.Net.Persistence.Web
 
             using var writer = new StringWriter();
             var viewContext = new ViewContext(
-                context,
+                actionContext,
                 null,
                 viewData,
                 tempData,
@@ -118,7 +116,7 @@ namespace Codekali.Net.Persistence.Web
                 new HtmlHelperOptions());
 
             // IViewComponentHelper is stateful, we want to make sure to retrieve it every time we need it.
-            var viewComponentHelper = context.HttpContext.RequestServices.GetRequiredService<IViewComponentHelper>();
+            var viewComponentHelper = actionContext.HttpContext.RequestServices.GetRequiredService<IViewComponentHelper>();
             (viewComponentHelper as IViewContextAware)?.Contextualize(viewContext);
 
             var result = viewComponentResult.ViewComponentType == null ?

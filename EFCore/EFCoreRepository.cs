@@ -1,4 +1,4 @@
-﻿using Codekali.Net.Persistence.Extensions;
+using Codekali.Net.Persistence.Extensions;
 using Codekali.Net.Persistence.Repository;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
@@ -167,13 +167,9 @@ namespace Codekali.Net.Persistence.EFCore
 
         public override Task<TEntity> UpdateFieldsAsync(TEntity entity, params Expression<Func<TEntity, object>>[] updatedProperties)
         {
-            if (updatedProperties.Any())
+            if (updatedProperties.Length != 0)
             {
-                var properties = updatedProperties.Select(x =>
-                {
-                    var expression = (MemberExpression)x.Body;
-                    return expression.Member.Name;
-                }).ToArray();
+                var properties = updatedProperties.Select(GetPropertyName).ToArray();
 
                 return UpdateFieldsAsync(entity, properties);
             }
@@ -181,6 +177,22 @@ namespace Codekali.Net.Persistence.EFCore
             return Task.FromResult(entity);
         }
 
+        private static string GetPropertyName(Expression<Func<TEntity, object>> selector)
+        {
+            ArgumentNullException.ThrowIfNull(selector);
+            Expression body = selector.Body;
+            while (body is UnaryExpression unary &&
+                   (unary.NodeType == ExpressionType.Convert || unary.NodeType == ExpressionType.ConvertChecked))
+            {
+                body = unary.Operand;
+            }
+            if (body is MemberExpression member && member.Expression == selector.Parameters[0] &&
+                member.Member is System.Reflection.PropertyInfo)
+            {
+                return member.Member.Name;
+            }
+            throw new ArgumentException("Select a direct entity property, for example entity => entity.Quantity.", nameof(selector));
+        }
         public override TEntity UpdateSingleField(TEntity entity, string property, object value)
         {
             if (string.IsNullOrEmpty(property))
@@ -196,8 +208,7 @@ namespace Codekali.Net.Persistence.EFCore
 
         public override TEntity UpdateSingleField(TEntity entity, Expression<Func<TEntity, object>> updatedProperty, object value)
         {
-            var expression = (MemberExpression)updatedProperty.Body;
-            string name = expression.Member.Name;
+            string name = GetPropertyName(updatedProperty);
             return UpdateSingleField(entity, name, value);
         }
 
@@ -323,14 +334,9 @@ namespace Codekali.Net.Persistence.EFCore
 
         public override void DetachLocal(TEntity t, string entryId)
         {
-            var local = Context.Set<TEntity>()
-                .Local
-                .FirstOrDefault(entry => entryId.Equals(entryId));
-            if (local != null)
-            {
-                Context.Entry(local).State = EntityState.Detached;
-            }
-
+            // Match the actual EF primary key; the legacy entryId string cannot represent composite keys.
+            ArgumentNullException.ThrowIfNull(t);
+            AttachIfNot(t);
             Context.Entry(t).State = EntityState.Modified;
         }
         public override async Task<int> ExecuteSqlCommandAsync(string sqlCommand, params object[] parameters)

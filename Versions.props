@@ -1,0 +1,24 @@
+<Project>
+  <!-- Keep each release line's package version independent. -->
+  <PropertyGroup Condition="'$(ReleaseLine)' == '8'">
+    <Version Condition="'$(Version)' == ''">8.0.1</Version>
+    <EFCoreVersion>8.0.34</EFCoreVersion>
+    <NextEFCoreMajor>9</NextEFCoreMajor>
+    <SqlClientVersion>6.1.8</SqlClientVersion>
+    <NextSqlClientMajor>7</NextSqlClientMajor>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(ReleaseLine)' == '9'">
+    <Version Condition="'$(Version)' == ''">9.0.1</Version>
+    <EFCoreVersion>9.0.23</EFCoreVersion>
+    <NextEFCoreMajor>10</NextEFCoreMajor>
+    <SqlClientVersion>6.1.8</SqlClientVersion>
+    <NextSqlClientMajor>7</NextSqlClientMajor>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(ReleaseLine)' == '10'">
+    <Version Condition="'$(Version)' == ''">10.0.1</Version>
+    <EFCoreVersion>10.0.16</EFCoreVersion>
+    <NextEFCoreMajor>11</NextEFCoreMajor>
+    <SqlClientVersion>8.0.0</SqlClientVersion>
+    <NextSqlClientMajor>9</NextSqlClientMajor>
+  </PropertyGroup>
+</Project>

@@ -34,7 +34,6 @@ namespace Codekali.Net.Persistence.Web
         /// </summary>
         /// <typeparam name="T"></typeparam>
         /// <param name="data"></param>
-        /// <param name="pagination"></param>
         /// <param name="message"></param>
         /// <returns></returns>
         protected IActionResult ApiOk<T>(T data, string message = null)

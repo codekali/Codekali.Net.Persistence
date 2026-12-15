@@ -1,16 +1,52 @@
-<Project Sdk="Microsoft.NET.Sdk">
-
+﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net8.0</TargetFramework>
+    <ReleaseLine Condition="'$(ReleaseLine)' == ''">10</ReleaseLine>
+    <TargetFramework>net$(ReleaseLine).0</TargetFramework>
+    <PlatformTarget>AnyCPU</PlatformTarget>
   </PropertyGroup>
-
+  <Import Project="Versions.props" />
+  <PropertyGroup>
+    <PackageId>Codekali.Net.Persistence</PackageId>
+    <Authors>Codekali - Jawwad A. Ayyubi</Authors>
+    <Company>Codekali</Company>
+    <Product>Codekali.Net.Persistence</Product>
+    <Title>Codekali.Net.Persistence</Title>
+    <Description>Reusable EF Core repositories and unit of work, MongoDB repositories, and ASP.NET Core helpers. This release line targets .NET $(ReleaseLine) and EF Core $(ReleaseLine).</Description>
+    <PackageReleaseNotes>Initial $(ReleaseLine).x release line for .NET $(ReleaseLine) and EF Core $(ReleaseLine). Uses the matching ASP.NET Core shared framework and runtime-compatible SQL client dependencies. Fixes exception preservation, value-type field selectors, local entity detachment, and MongoDB asynchronous delete completion.</PackageReleaseNotes>
+    <PackageTags>efcore;entity-framework-core;repository;unit-of-work;mongodb;sql-server;persistence;aspnetcore;dotnet</PackageTags>
+    <PackageProjectUrl>https://github.com/codekali/Codekali.Net.Persistence</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/codekali/Codekali.Net.Persistence</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <RepositoryBranch>main</RepositoryBranch>
+    <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
+    <PackageRequireLicenseAcceptance>false</PackageRequireLicenseAcceptance>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <IsPackable>true</IsPackable>
+    <GeneratePackageOnBuild>false</GeneratePackageOnBuild>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);1591</NoWarn>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+  </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Microsoft.AspNetCore.Http" Version="2.3.0" />
-    <PackageReference Include="Microsoft.AspNetCore.Mvc" Version="2.3.0" />
-    <PackageReference Include="Microsoft.Data.SqlClient" Version="6.1.1" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="8.0.20" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="8.0.20" />
-    <PackageReference Include="MongoDB.Driver" Version="2.24.0" />
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="Microsoft.Data.SqlClient" Version="[$(SqlClientVersion),$(NextSqlClientMajor).0.0)" />
+    <PackageReference Include="MongoDB.Driver" Version="3.14.1" />
+	<PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
+	<PackageReference Include="Microsoft.EntityFrameworkCore" Version="[$(EFCoreVersion),$(NextEFCoreMajor).0.0)" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="[$(EFCoreVersion),$(NextEFCoreMajor).0.0)" />
+    <!-- Keep the patched JSON implementation for the older shared frameworks. -->
+    <PackageReference Include="System.Text.Json" Version="10.0.16" Condition="'$(ReleaseLine)' != '10'" />
   </ItemGroup>
-
+  <ItemGroup>
+    <Compile Remove="tests/**/*.cs;artifacts/**/*.cs" />
+    <None Remove="README.md" />
+    <None Include="README.md" Pack="true" PackagePath="/" />
+  </ItemGroup>
+  <Target Name="ValidateReleaseLine" BeforeTargets="PrepareForBuild;GenerateNuspec">
+    <Error Condition="'$(ReleaseLine)' != '8' and '$(ReleaseLine)' != '9' and '$(ReleaseLine)' != '10'" Text="ReleaseLine must be 8, 9, or 10." />
+    <Error Condition="'$(TargetFramework)' != 'net$(ReleaseLine).0'" Text="TargetFramework must match ReleaseLine. Set -p:ReleaseLine=8, 9, or 10 instead of overriding TargetFramework." />
+    <Error Condition="!$([System.Text.RegularExpressions.Regex]::IsMatch('$(Version)', '^$(ReleaseLine)\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?(\+[0-9A-Za-z.-]+)?$'))" Text="Version must start with $(ReleaseLine). and use major.minor.patch format." />
+    <Error Condition="'$(PackageVersion)' != '' and !$([System.Text.RegularExpressions.Regex]::IsMatch('$(PackageVersion)', '^$(ReleaseLine)\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?(\+[0-9A-Za-z.-]+)?$'))" Text="PackageVersion must match the selected release line." />
+  </Target>
 </Project>

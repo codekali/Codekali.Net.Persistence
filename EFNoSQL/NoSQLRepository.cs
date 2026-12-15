@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using MongoDB.Bson;
 using MongoDB.Driver;
 using System;
@@ -21,9 +21,14 @@ namespace Codekali.Net.Persistence.EFNoSQL
             var database = client.GetDatabase(IMongoDbSettings.DatabaseName);
             collection = database.GetCollection<TDocument>(typeof(TDocument).Name);
         }
+        public NoSQLRepository(IMongoCollection<TDocument> collection)
+        {
+            this.collection = collection ?? throw new ArgumentNullException(nameof(collection));
+        }
+
         public async Task<IList<TDocument>> GetAllAsync()
         {
-            return await Task.FromResult(collection.AsQueryable().ToList());
+            return await collection.Find(FilterDefinition<TDocument>.Empty).ToListAsync();
         }
 
         public IEnumerable<TDocument> FilterBy(
@@ -58,14 +63,10 @@ namespace Codekali.Net.Persistence.EFNoSQL
 
         public Task<TDocument> FindByIdAsync(string id)
         {
-            return Task.Run(() =>
-            {
-                var objectId = new ObjectId(id);
-                var filter = Builders<TDocument>.Filter.Eq("Id", objectId);
-                return collection.Find(filter).SingleOrDefaultAsync();
-            });
+            var objectId = new ObjectId(id);
+            var filter = Builders<TDocument>.Filter.Eq("Id", objectId);
+            return collection.Find(filter).SingleOrDefaultAsync();
         }
-
 
         public void Insert(TDocument document)
         {
@@ -74,7 +75,7 @@ namespace Codekali.Net.Persistence.EFNoSQL
 
         public Task InsertAsync(TDocument document)
         {
-            return Task.Run(() => collection.InsertOneAsync(document));
+            return collection.InsertOneAsync(document);
         }
 
         public void InsertMany(ICollection<TDocument> documents)
@@ -122,7 +123,7 @@ namespace Codekali.Net.Persistence.EFNoSQL
 
         public Task DeleteOneAsync(Expression<Func<TDocument, bool>> filterExpression)
         {
-            return Task.Run(() => collection.FindOneAndDeleteAsync(filterExpression));
+            return collection.FindOneAndDeleteAsync(filterExpression);
         }
 
         public void DeleteById(string id)
@@ -134,14 +135,10 @@ namespace Codekali.Net.Persistence.EFNoSQL
 
         public Task DeleteByIdAsync(string id)
         {
-            return Task.Run(() =>
-            {
-                var objectId = new ObjectId(id);
-                var filter = Builders<TDocument>.Filter.Eq("Id", objectId);
-                collection.FindOneAndDeleteAsync(filter);
-            });
+            var objectId = new ObjectId(id);
+            var filter = Builders<TDocument>.Filter.Eq("Id", objectId);
+            return collection.FindOneAndDeleteAsync(filter);
         }
-
         public void DeleteMany(Expression<Func<TDocument, bool>> filterExpression)
         {
             collection.DeleteMany(filterExpression);
@@ -149,7 +146,7 @@ namespace Codekali.Net.Persistence.EFNoSQL
 
         public Task DeleteManyAsync(Expression<Func<TDocument, bool>> filterExpression)
         {
-            return Task.Run(() => collection.DeleteManyAsync(filterExpression));
+            return collection.DeleteManyAsync(filterExpression);
         }
 
         public async Task<IList<TDocument>> FindAllAsync(

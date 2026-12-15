@@ -19,18 +19,18 @@ namespace Codekali.Net.Persistence.EFNoSQL
         Task<IList<TDocument>> GetAllAsync();
 
         /// <summary>
-        /// Find all documents based on given <paramref name="predicate"/>
+        /// Find all documents based on given <paramref name="filterExpression"/>
         /// </summary>
-        /// <param name="predicate">Condition to filter documents</param>
+        /// <param name="filterExpression">Condition to filter documents</param>
         /// <returns></returns>
         Task<IList<TDocument>> FindAllAsync(Expression<Func<TDocument, bool>> filterExpression);
 
         /// <summary>
-        /// Find all documents based on given <paramref name="predicate"/> and get projected values based on <paramref name="projectionExpression"/>
+        /// Find all documents based on given <paramref name="filterExpression"/> and get projected values based on <paramref name="projectionExpression"/>
         /// </summary>
         /// <typeparam name="TProjected">Returned properties</typeparam>
-        /// <param name="predicate">Condition to filter documents</param>
-        /// <param name="projection">condition to get specified properties</param>
+        /// <param name="filterExpression">Condition to filter documents</param>
+        /// <param name="projectionExpression">condition to get specified properties</param>
         /// <returns></returns>
         Task<IList<TProjected>> FindAllWithProjectionsAsync<TProjected>(Expression<Func<TDocument, bool>> filterExpression, Expression<Func<TDocument, TProjected>> projectionExpression);
 
@@ -76,7 +76,7 @@ namespace Codekali.Net.Persistence.EFNoSQL
         /// This may cause major performance problems if there are too many entities with
         /// given predicate.
         /// </summary>
-        /// <param name="predicate">A condition to filter entities</param>
+        /// <param name="document">The document to insert</param>
         void Insert(TDocument document);
 
 
@@ -86,21 +86,21 @@ namespace Codekali.Net.Persistence.EFNoSQL
         /// This may cause major performance problems if there are too many entities with
         /// given predicate.
         /// </summary>
-        /// <param name="predicate">A condition to filter entities</param>
+        /// <param name="document">The document to insert</param>
         Task InsertAsync(TDocument document);
 
 
         /// <summary>
         /// Insert documents by function.
         /// </summary>
-        /// <param name="predicate">A condition to filter entities</param>
+        /// <param name="documents">The documents to insert</param>
         void InsertMany(ICollection<TDocument> documents);
 
 
         /// <summary>
         /// Insert documents by function asynchronously.
         /// </summary>
-        /// <param name="predicate">A condition to filter entities</param>
+        /// <param name="documents">The documents to insert</param>
         Task InsertManyAsync(ICollection<TDocument> documents);
 
 

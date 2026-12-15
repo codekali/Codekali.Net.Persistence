@@ -32,21 +32,13 @@ namespace Codekali.Net.Persistence.UoW
     /// <summary>
     /// Implements Unit of work for Entity Framework.
     /// </summary>
-    public class UnitOfWork<TDbContext> : UnitOfWork
+    /// <remarks>
+    /// Creates a new <see cref="UnitOfWork{TDbContext}"/>.
+    /// </remarks>
+    public class UnitOfWork<TDbContext>(TDbContext dbContext) : UnitOfWork
         where TDbContext : DbContext
     {
         private bool disposed = false;
-        private readonly TDbContext dbContext;
-
-
-        /// <summary>
-        /// Creates a new <see cref="EfCoreUnitOfWork"/>.
-        /// </summary>
-        public UnitOfWork(TDbContext dbContext)
-        {
-            this.dbContext = dbContext;
-        }
-
 
         public override void SaveChanges()
         {
