@@ -36,19 +36,11 @@ namespace Codekali.Net.Persistence.Extensions
                 return (T)TypeDescriptor.GetConverter(typeof(T)).ConvertFromInvariantString(obj.ToString());
             }
 
-            if (typeof(T).IsEnum)
-            {
-                if (Enum.IsDefined(typeof(T), obj))
-                {
-                    return (T)Enum.Parse(typeof(T), obj.ToString());
-                }
-                else
-                {
-                    throw new ArgumentException($"Enum type undefined '{obj}'.");
-                }
-            }
-
-            return (T)Convert.ChangeType(obj, typeof(T), CultureInfo.InvariantCulture);
+            return typeof(T).IsEnum
+                ? Enum.IsDefined(typeof(T), obj)
+                    ? (T)Enum.Parse(typeof(T), obj.ToString())
+                    : throw new ArgumentException($"Enum type undefined '{obj}'.")
+                : (T)Convert.ChangeType(obj, typeof(T), CultureInfo.InvariantCulture);
         }
 
         /// <summary>
@@ -81,57 +73,32 @@ namespace Codekali.Net.Persistence.Extensions
             //check date
             if (type == typeof(DateTime) || typeof(DateTime?).IsAssignableFrom(type))
             {
-                if (DateTime.TryParse(value.ToString(), out DateTime result))
-                {
-                    return result;
-                }
-
-                return value.ToString();
+                return DateTime.TryParse(value.ToString(), out DateTime result) ? result : value.ToString();
             }
 
             //check integer
             if (type == typeof(int) || typeof(int?).IsAssignableFrom(type))
             {
-                if (Int32.TryParse(value.ToString(), out int result))
-                {
-                    return result;
-                }
-
-                return null;
+                return Int32.TryParse(value.ToString(), out int result) ? result : null;
             }
 
             //check double
             if (type == typeof(double) || typeof(double?).IsAssignableFrom(type))
             {
-                if (Double.TryParse(value.ToString(), out double result))
-                {
-                    return result;
-                }
-
-                return value.ToString();
+                return Double.TryParse(value.ToString(), out double result) ? result : value.ToString();
             }
 
 
             //check decimal
             if (type == typeof(decimal) || typeof(decimal?).IsAssignableFrom(type))
             {
-                if (Decimal.TryParse(value.ToString(), out decimal result))
-                {
-                    return result;
-                }
-
-                return value.ToString();
+                return Decimal.TryParse(value.ToString(), out decimal result) ? result : value.ToString();
             }
 
             //check boolean
             if (type == typeof(bool) || typeof(bool?).IsAssignableFrom(type))
             {
-                if (Boolean.TryParse(value.ToString(), out bool result))
-                {
-                    return result;
-                }
-
-                return value.ToString();
+                return Boolean.TryParse(value.ToString(), out bool result) ? result : value.ToString();
             }
 
             try

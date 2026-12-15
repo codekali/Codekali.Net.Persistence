@@ -33,7 +33,6 @@ namespace Codekali.Net.Persistence.Web.Utility
             else
             {
                 // By default, errors are mapped to HTTP 500 Internal Server Error
-                var exception = ex;
                 apiError = new ProblemDetails()
                 {
                     Status = (int)HttpStatusCode.InternalServerError,

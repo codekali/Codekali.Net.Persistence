@@ -120,12 +120,9 @@ namespace Codekali.Net.Persistence.Repository
 
         public virtual Task<TEntity> UpdateFieldsAsync(TEntity entity, params Expression<Func<TEntity, object>>[] updatedProperties)
         {
-            if (updatedProperties.Any())
-            {
-                return UpdateFieldsAsync(entity, updatedProperties.Select(x => x.Type.Name).ToArray());
-            }
-
-            return UpdateAsync(entity);
+            return updatedProperties.Any()
+                ? UpdateFieldsAsync(entity, updatedProperties.Select(x => x.Type.Name).ToArray())
+                : UpdateAsync(entity);
         }
 
         public abstract TEntity UpdateSingleField(TEntity entity, string property, object value);

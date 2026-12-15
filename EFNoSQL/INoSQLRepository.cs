@@ -24,7 +24,7 @@ namespace Codekali.Net.Persistence.EFNoSQL
         /// <param name="predicate">Condition to filter documents</param>
         /// <returns></returns>
         Task<IList<TDocument>> FindAllAsync(Expression<Func<TDocument, bool>> filterExpression);
-        
+
         /// <summary>
         /// Find all documents based on given <paramref name="predicate"/> and get projected values based on <paramref name="projectionExpression"/>
         /// </summary>

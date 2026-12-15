@@ -20,8 +20,8 @@ namespace Codekali.Net.Persistence.UoW
         /// </summary>
         /// <typeparam name="TEntity">Entity</typeparam>
         /// <returns></returns>
-        IRepository<TEntity> Repository<TEntity>() where TEntity : class; 
-        
+        IRepository<TEntity> Repository<TEntity>() where TEntity : class;
+
         /// <summary>
         /// Get the instance of generic NoSQL DB repository
         /// </summary>

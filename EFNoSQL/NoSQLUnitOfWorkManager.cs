@@ -1,5 +1,4 @@
-﻿using Codekali.Net.Persistence.EFCore;
-using Codekali.Net.Persistence.Repository;
+﻿using Codekali.Net.Persistence.Repository;
 using Codekali.Net.Persistence.UoW;
 using Microsoft.EntityFrameworkCore;
 using System;

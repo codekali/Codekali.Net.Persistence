@@ -70,26 +70,14 @@ namespace Codekali.Net.Persistence.Web
             problemDetails.StackTrace = ex.StackTrace;
             ViewData["ProblemDetails"] = problemDetails;
 
-            if (string.IsNullOrEmpty(viewName))
-            {
-
-                if (partial)
-                    return PartialView(viewName, model);
-
-                return View(viewName, model);
-            }
-
-            if (partial)
-                return PartialView(model);
-
-            return View(model);
+            return string.IsNullOrEmpty(viewName)
+                ? partial ? PartialView(viewName, model) : View(viewName, model)
+                : partial ? PartialView(model) : View(model);
         }
 
         protected bool IsAjaxRequest()
         {
-            if (Request.Headers != null)
-                return Request.Headers["X-Requested-With"] == "XMLHttpRequest";
-            return false;
+            return Request.Headers != null && Request.Headers["X-Requested-With"] == "XMLHttpRequest";
         }
 
         protected virtual string RenderViewComponentToString(string componentName, object arguments = null)
